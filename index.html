@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>सत्यदर्पण — आओ, मिलकर खोजते हैं</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Segoe UI', 'Noto Sans Devanagari', sans-serif;
+    background: linear-gradient(180deg, #f7f9fc 0%, #eef4ff 100%);
+    color: #1f2937; line-height: 1.6; padding-bottom: 40px; min-height: 100vh;
+  }
+  .header {
+    background: linear-gradient(135deg, #1e3a8a, #2563eb 60%, #7c3aed);
+    color: #fff; padding: 34px 20px 28px; text-align: center;
+    border-radius: 0 0 28px 28px; box-shadow: 0 6px 26px rgba(30,58,138,0.28);
+    position: relative; overflow: hidden;
+  }
+  .header h1 { font-size: 28px; letter-spacing: 1.5px; }
+  .header .soul {
+    font-size: 16px; margin-top: 14px; font-weight: 500;
+    background: rgba(255,255,255,0.15); display: inline-block;
+    padding: 10px 18px; border-radius: 30px; backdrop-filter: blur(4px);
+  }
+  .header .tag { font-size: 12.5px; opacity: 0.9; margin-top: 12px; }
+  .container { max-width: 720px; margin: 0 auto; padding: 22px; }
+  .card {
+    background: #fff; border-radius: 18px; padding: 22px; margin-bottom: 18px;
+    box-shadow: 0 3px 16px rgba(0,0,0,0.06); border: 1px solid #e5e7eb;
+  }
+  .card h2 { font-size: 18px; color: #1e3a8a; margin-bottom: 10px; }
+  .welcome {
+    background: linear-gradient(135deg, #eff6ff, #f0fdf4);
+    border-left: 5px solid #2563eb; padding: 16px 18px;
+    border-radius: 12px; font-size: 15.5px; color: #1e3a8a;
+  }
+  .welcome strong { color: #1e40af; font-size: 16.5px; }
+  .invite { font-size: 13.5px; color: #4b5563; margin-top: 10px; font-style: italic; }
+  .depts { display: grid; grid-template-columns: 1fr; gap: 10px; margin-top: 6px; }
+  @media (min-width: 500px) { .depts { grid-template-columns: 1fr 1fr; } }
+  .dept {
+    background: #f9fafb; border: 1.5px solid #e5e7eb; border-radius: 12px;
+    padding: 14px; cursor: pointer; transition: all 0.2s;
+    font-size: 14px; font-weight: 500;
+  }
+  .dept:hover { border-color: #2563eb; background: #eff6ff; transform: translateY(-2px); }
+  .dept.active {
+    background: linear-gradient(135deg, #2563eb, #1e40af);
+    color: #fff; border-color: #2563eb; box-shadow: 0 4px 14px rgba(37,99,235,0.3);
+  }
+  textarea, input {
+    width: 100%; border: 1.5px solid #d1d5db; border-radius: 12px; padding: 13px;
+    font-size: 15px; font-family: inherit; resize: vertical; margin-top: 10px; background: #fff;
+  }
+  textarea:focus, input:focus { outline: none; border-color: #2563eb; box-shadow: 0 0 0 3px rgba(37,99,235,0.15); }
+  .btn {
+    background: linear-gradient(135deg, #2563eb, #7c3aed); color: #fff; border: none;
+    border-radius: 12px; padding: 13px 24px; font-size: 15px; font-weight: 600;
+    cursor: pointer; margin-top: 14px; transition: all 0.2s; font-family: inherit;
+    box-shadow: 0 4px 14px rgba(37,99,235,0.3);
+  }
+  .btn:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(37,99,235,0.4); }
+  .btn:disabled { background: #9ca3af; box-shadow: none; cursor: not-allowed; transform: none; }
+  .btn-ghost {
+    background: #fff; color: #2563eb; border: 1.5px solid #2563eb;
+    border-radius: 10px; padding: 10px 18px; font-size: 14px; font-weight: 600;
+    cursor: pointer; margin-top: 12px; margin-right: 8px; font-family: inherit;
+  }
+  .btn-ghost:hover { background: #eff6ff; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 10px; }
+  th, td { border: 1px solid #e5e7eb; padding: 9px; text-align: left; vertical-align: top; }
+  th { background: #eff6ff; color: #1e3a8a; font-size: 12px; }
+  .tag-source {
+    display: inline-block; background: #dcfce7; color: #166534; font-size: 11px;
+    padding: 2px 8px; border-radius: 20px; margin-top: 4px;
+  }
+  .disclaimer {
+    background: #fef3c7; border-left: 4px solid #f59e0b; padding: 12px 14px;
+    border-radius: 10px; font-size: 13px; color: #78350f; margin-top: 14px;
+  }
+  .decision-sheet {
+    background: linear-gradient(135deg, #ecfdf5, #f0fdf4);
+    border: 1.5px dashed #10b981; border-radius: 14px; padding: 18px; margin-top: 14px;
+  }
+  .decision-sheet h3 { color: #065f46; font-size: 15.5px; margin-bottom: 8px; }
+  .honesty { font-size: 13px; color: #b45309; background: #fffbeb; padding: 11px 14px; border-radius: 10px; margin-top: 10px; }
+  .loading { text-align: center; color: #1e3a8a; font-size: 14.5px; padding: 26px; }
+  .loading .spinner {
+    display: inline-block; width: 24px; height: 24px; border: 3px solid #bfdbfe;
+    border-top-color: #2563eb; border-radius: 50%; animation: spin 0.8s linear infinite;
+    vertical-align: middle; margin-left: 8px;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .footer { text-align: center; font-size: 12.5px; color: #6b7280; margin-top: 30px; padding: 0 20px; }
+  .footer strong { color: #1e3a8a; }
+  .guide {
+    background: linear-gradient(135deg, #f0fdf4, #ecfdf5);
+    border-left: 5px solid #10b981; padding: 14px 16px;
+    border-radius: 12px; font-size: 14px; color: #065f46;
+  }
+  .guide .step { margin: 7px 0; padding-left: 4px; }
+  .ai-thinking {
+    background: linear-gradient(135deg, #faf5ff, #f5f3ff);
+    border-left: 5px solid #7c3aed; padding: 14px 16px;
+    border-radius: 12px; font-size: 14px; color: #4c1d95; margin-top: 12px;
+  }
+  .ai-thinking .label {
+    font-size: 12px; font-weight: 700; color: #7c3aed;
+    text-transform: uppercase; letter-spacing: 1px; margin-bottom: 6px;
+  }
+  .ai-thinking .line { margin: 4px 0; font-size: 13.5px; }
+  .report-title { font-size: 17px; color: #1e3a8a; font-weight: 600; margin-bottom: 8px; }
+  .report-sub { font-size: 12.5px; color: #6b7280; margin-bottom: 12px; }
+  .end-note {
+    text-align: center; font-size: 14px; color: #1e40af; margin-top: 18px;
+    padding: 14px; background: #eff6ff; border-radius: 12px; font-style: italic;
+  }
+  .pill {
+    display: inline-block; background: #ede9fe; color: #5b21b6;
+    font-size: 11px; padding: 3px 10px; border-radius: 20px; margin-right: 6px; margin-top: 4px;
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>सत्यदर्पण</h1>
+  <div class="soul">🌸 आपका स्वागत है। कोई और जाना है? आओ, मिलकर खोजते हैं।</div>
+  <div class="tag">दर्पण की तरह — रास्ता दिखाते हैं, चलते नहीं</div>
+</div>
+
+<div class="container">
+
+  <div class="card">
+    <div class="welcome">
+      <strong>स्वागत है, साथी।</strong><br>
+      यहाँ कोई अकेला नहीं। जो भी जानना है — <strong>साथ मिलकर खोजेंगे।</strong>
+      <div class="invite">— आपकी खोज, हमारा साथ, आपका निर्णय।</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>1. आप किस बात में साथ चाहते हैं?</h2>
+    <p style="font-size:13px;color:#6b7280;">पाँच में से एक रास्ता चुनें — फिर बताइए क्या जानना है।</p>
+    <div class="depts" id="depts">
+      <div class="dept" data-d="1">📰 समाचार एवं पत्रकारिता सहायता</div>
+      <div class="dept" data-d="2">🔍 खबर/दावे की सत्यता जाँच</div>
+      <div class="dept" data-d="3">🎓 विद्यार्थी एवं शैक्षणिक सहायता</div>
+      <div class="dept" data-d="4">✍️ लेख एवं आलेख निर्माण सहायता</div>
+      <div class="dept" data-d="5">📚 गहन शोध एवं विशेष अध्ययन</div>
+    </div>
+    <textarea id="query" rows="3" placeholder="जैसे: 'यह वायरल वीडियो सच है या नहीं...' या 'शोध कहाँ से शुरू करूँ?'"></textarea>
+    <button class="btn" id="goBtn" disabled>चलिए, मिलकर खोजते हैं →</button>
+  </div>
+
+  <div id="resultArea"></div>
+
+  <div class="card">
+    <h2>सत्यदर्पण की आत्मा</h2>
+    <p style="font-size:14.5px;color:#374151;font-style:italic;">
+      "आपका स्वागत है। कोई और जाना है? आओ, मिलकर खोजते हैं।"
+    </p>
+    <div class="disclaimer">
+      <strong>हमारा वादा:</strong> AI गहराई से समझेगा, बिना भेदभाव उत्तर देगा, हर तथ्य के साथ स्रोत देगा — पर अंतिम निर्णय सदा आपका।
+    </div>
+  </div>
+
+</div>
+
+<div class="footer">
+  <strong>सत्यदर्पण</strong> — आओ, मिलकर खोजते हैं · डेमो प्रारूप
+</div>
+
+<script>
+  let selectedDept = null;
+  const deptNames = { 1:"समाचार एवं पत्रकारिता", 2:"सत्यता जाँच", 3:"शैक्षणिक सहायता", 4:"लेख निर्माण", 5:"गहन शोध" };
+
+  const guideQuestions = {
+    1: ["यह खबर किस घटना से जुड़ी है?","आपको कौन-सी जानकारी सबसे ज़रूरी लगती है?"],
+    2: ["यह दावा आपको कहाँ मिला?","क्या इसमें कोई तारीख या जगह लिखी है?","क्या आपने इसे कहीं और भी देखा है?"],
+    3: ["आप किस विषय पर पढ़ रहे हैं?","क्या चाहिए — समझ, प्रोजेक्ट प्रारूप, या संदर्भ?"],
+    4: ["किस विषय पर लिखना है?","किस शैली में — सरल, विश्लेषणात्मक, या अकादमिक?"],
+    5: ["आपका बड़ा विषय क्या है?","क्या इसे छोटे उपविषयों में बाँटें?"]
+  };
+
+  // यह AI का डेमो "विश्लेषण" है — असली AI अगले चरण में जुड़ेगा
+  function aiDeepAnalysis(query) {
+    return [
+      "प्रश्न के मुख्य शब्द पहचाने गए — विषय, संदर्भ, और अपेक्षा।",
+      "प्रश्न में " + (query.length) + " अक्षर हैं; भावना: जिज्ञासा + थोड़ी उलझन।",
+      "संभावित उप-प्रश्न बनाए: (क) दावा क्या है? (ख) प्रमाण क्या कहते हैं? (ग) कौन-कौन पक्ष हैं?",
+      "स्रोत-प्रकार चुने: आधिकारिक, समाचार, फैक्ट-चेक, विशेषज्ञ — सभी को समान भार।",
+      "पूर्वाग्रह-जाँच: किसी जाति/धर्म/राजनीति/लिंग/क्षेत्र के आधार पर कोई अंतर नहीं किया जाएगा।",
+      "निष्कर्ष का अधिकार उपयोगकर्ता को सौंपा जाएगा — AI केवल प्रमाण रखेगा।"
+    ];
+  }
+
+  document.querySelectorAll('.dept').forEach(el => {
+    el.addEventListener('click', () => {
+      document.querySelectorAll('.dept').forEach(d => d.classList.remove('active'));
+      el.classList.add('active');
+      selectedDept = el.dataset.d;
+      checkReady();
+    });
+  });
+
+  document.getElementById('query').addEventListener('input', checkReady);
+
+  function checkReady() {
+    const q = document.getElementById('query').value.trim();
+    document.getElementById('goBtn').disabled = !(selectedDept && q.length > 2);
+  }
+
+  document.getElementById('goBtn').addEventListener('click', runSearch);
+
+  function demoEvidence(query) {
+    return [
+      { who:"स्रोत A (समाचार एजेंसी)", view:"'"+query+"' पर एक रिपोर्ट में कहा गया है कि घटना की पुष्टि आंशिक है।", src:"https://example.com/news/a", date:"2025-11-01" },
+      { who:"स्रोत B (सरकारी बयान)", view:"आधिकारिक बयान के अनुसार जाँच अभी चल रही है।", src:"https://example.com/gov/b", date:"2025-11-02" },
+      { who:"स्रोत C (स्वतंत्र फैक्ट-चेक)", view:"फैक्ट-चेक संस्था ने कहा है कि दावा भ्रामक है।", src:"https://example.com/fc/c", date:"2025-11-03" },
+      { who:"स्रोत D (विशेषज्ञ)", view:"विशेषज्ञ का मत है कि प्रमाण अधूरे हैं, अभी निर्णायक निष्कर्ष संभव नहीं।", src:"https://example.com/expert/d", date:"2025-11-03" }
+    ];
+  }
+
+  function runSearch() {
+    const q = document.getElementById('query').value.trim();
+    const area = document.getElementById('resultArea');
+    area.innerHTML = `
+      <div class="card loading">
+        मिलकर खोज रहे हैं — AI गहराई से समझ रहा है, स्रोतों से प्रमाण जुट रहे हैं...
+        <span class="spinner"></span>
+      </div>`;
+    area.scrollIntoView({ behavior: 'smooth', block: 'start' });
+
+    setTimeout(() => {
+      const evidence = demoEvidence(q);
+      const rows = evidence.map((e,i) => `
+        <tr>
+          <td>${i+1}</td><td>${e.who}</td><td>${e.view}</td>
+          <td><a href="${e.src}" target="_blank" rel="noopener">लिंक</a><br><span class="tag-source">प्रमाण</span></td>
+          <td>${e.date}</td>
+        </tr>`).join('');
+
+      const guideSteps = guideQuestions[selectedDept].map((g,i) =>
+        `<div class="step"><strong>${i+1}.</strong> ${g}</div>`).join('');
+
+      const aiLines = aiDeepAnalysis(q).map(l => `<div class="line">• ${l}</div>`).join('');
+
+      area.innerHTML = `
+        <div class="card">
+          <div class="guide">
+            🧭 <strong>चलिए, पहले रास्ता साफ़ करते हैं —</strong>
+            ${guideSteps}
+            <div style="font-size:12.5px;color:#047857;margin-top:10px;">इनका उत्तर सोचिए — रास्ता खुद साफ़ होता जाएगा।</div>
+          </div>
+
+          <div class="ai-thinking">
+            <div class="label">🤖 AI का गहरा विश्लेषण</div>
+            ${aiLines}
+            <div style="margin-top:8px;">
+              <span class="pill">भेदभाव-मुक्त</span>
+              <span class="pill">प्रमाण-आधारित</span>
+              <span class="pill">विनम्र</span>
+              <span class="pill">निर्णय आपका</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="report-title">🌸 हमारी मिलकर की खोज</div>
+          <div class="report-sub"><strong>विभाग:</strong> ${deptNames[selectedDept]} &nbsp;|&nbsp; <strong>आपकी खोज:</strong> ${escapeHtml(q)}</div>
+          <table>
+            <thead><tr><th>क्रम</th><th>किसने कहा</th><th>उनका विचार</th><th>प्रमाण/स्रोत</th><th>तारीख</th></tr></thead>
+            <tbody>${rows}</tbody>
+          </table>
+
+          <div class="honesty">⚠️ <strong>जो नहीं मिला:</strong> पक्ष X का कोई प्रमाणित बयान नहीं मिला। यह रास्ता अभी अधूरा है — पर बंद नहीं।</div>
+
+          <div class="disclaimer"><strong>अस्वीकरण:</strong> AI ने गहराई से विश्लेषण किया, पर कोई अंतिम निर्णय नहीं दिया। सभी जानकारी मूल स्रोतों से है। निर्णय आपका।</div>
+
+          <div class="decision-sheet">
+            <h3>अब निर्णय आपका — क्योंकि यह खोज आपकी थी</h3>
+            <textarea rows="3" placeholder="यहाँ अपना निष्कर्ष या अगला कदम लिखें..."></textarea>
+          </div>
+
+          <button class="btn-ghost" onclick="alert('अगले चरण में: यहाँ असली AI + स्रोत API जुड़ेंगे।')">📄 रिपोर्ट सुरक्षित करें (डेमो)</button>
+          <button class="btn-ghost" onclick="document.getElementById('resultArea').innerHTML=''">🔄 नई खोज</button>
+
+          <div class="end-note">🌸 कोई और जाना है? आइए — फिर मिलकर खोजेंगे।</div>
+        </div>
+      `;
+    }, 1600);
+  }
+
+  function escapeHtml(s){ return s.replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+</script>
+</body>
+</html>
