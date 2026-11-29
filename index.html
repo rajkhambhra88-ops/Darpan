@@ -102,7 +102,6 @@
     <div class="card">
       <h2 style="margin-bottom: 10px; color: #1e3a8a;">1. आप किस बात में साथ चाहते हैं?</h2>
       <div class="depts">
-        <!-- onclick फंक्शन में सुधार किया गया है -->
         <div class="dept" onclick="openSearch(1)">📰 समाचार एवं पत्रकारिता</div>
         <div class="dept" onclick="openSearch(2)">🔍 सत्यता जाँच (Fact Check)</div>
         <div class="dept" onclick="openSearch(3)">🎓 शैक्षणिक सहायता</div>
@@ -112,7 +111,7 @@
     </div>
   </div>
 
-  <!-- सर्च पेज (जो क्लिक करने पर खुलेगा) -->
+  <!-- सर्च पेज -->
   <div id="searchPage">
     <button class="btn-back" onclick="goBack()">← वापस जाएँ</button>
     <div class="search-header">
@@ -131,10 +130,10 @@
 </div>
 
 <script>
-  // ==========================================
-  // यहाँ अपनी नई API Key डालें (कोट्स के अंदर)
-  // ==========================================
-  const API_KEY = "AQ.Ab8RN6IvjYGsOMNIpGXKccc13g3FHmTidRw-vcu6FvikpmB3Sw"; 
+  // =========================================================
+  // यहाँ अपनी नई API Key डालें (AQ. वाली चाबी को कोट्स के अंदर पेस्ट करें)
+  // =========================================================
+  const API_KEY = "AQ.Ab8RN6ImiABiQzXhRdC2nLOVWBAGYEhIYubCXLaIA7sOROWucw"; 
   
   let selectedDept = null;
   const deptNames = { 
@@ -142,7 +141,6 @@
     4:"लेख निर्माण", 5:"गहन शोध" 
   };
 
-  // यह फंक्शन विभाग पर क्लिक करते ही सर्च पेज खोलता है
   function openSearch(deptId) {
     selectedDept = deptId;
     document.getElementById('homePage').style.display = 'none';
@@ -154,26 +152,22 @@
     document.getElementById('mainSearchInput').focus();
   }
 
-  // वापस जाने का फंक्शन
   function goBack() {
     document.getElementById('searchPage').style.display = 'none';
     document.getElementById('homePage').style.display = 'block';
     document.getElementById('resultArea').innerHTML = '';
   }
 
-  // सर्च बटन चालू/बंद करने के लिए
   document.getElementById('mainSearchInput').addEventListener('input', function() {
     document.getElementById('mainSearchBtn').disabled = this.value.trim().length < 3;
   });
 
-  // एंटर दबाने पर सर्च करने के लिए
   document.getElementById('mainSearchInput').addEventListener('keypress', function(e) {
     if (e.key === 'Enter' && !document.getElementById('mainSearchBtn').disabled) {
       runSearch();
     }
   });
 
-  // असली AI से जुड़ने वाला फंक्शन
   async function runSearch() {
     const q = document.getElementById('mainSearchInput').value.trim();
     const area = document.getElementById('resultArea');
@@ -205,9 +199,13 @@
         "${q}"
       `;
 
-      const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${API_KEY}`, {
+      // नई API Key फॉर्मेट (AQ.) के लिए हेडर में चाबी भेजी जा रही है
+      const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 
+          'Content-Type': 'application/json',
+          'X-goog-api-key': API_KEY 
+        },
         body: JSON.stringify({
           contents: [{ parts: [{ text: systemPrompt }] }]
         })
