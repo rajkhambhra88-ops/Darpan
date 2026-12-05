@@ -1,1 +1,772 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI Video Editor · SmartCut</title>
+  <!-- Font Awesome for icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    }
 
+    body {
+      background: #0b0e14;
+      color: #eef2f6;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    /* header */
+    .app-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 24px;
+      background: #141a24;
+      border-bottom: 1px solid #2a3442;
+      flex-shrink: 0;
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 600;
+      font-size: 1.2rem;
+      letter-spacing: -0.3px;
+    }
+
+    .logo i {
+      color: #5f9ef0;
+      font-size: 1.6rem;
+      background: #1e2a3a;
+      padding: 6px;
+      border-radius: 10px;
+    }
+
+    .ai-badge {
+      background: linear-gradient(135deg, #3b82f6, #8b5cf6);
+      padding: 3px 10px;
+      border-radius: 20px;
+      font-size: 0.7rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-left: 8px;
+    }
+
+    .header-actions {
+      display: flex;
+      gap: 16px;
+      align-items: center;
+    }
+
+    .btn-icon {
+      background: #1f2a36;
+      border: none;
+      color: #9aa8b9;
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: 0.2s;
+      font-size: 1.1rem;
+    }
+
+    .btn-icon:hover {
+      background: #2a3a4c;
+      color: #d0def0;
+    }
+
+    .export-btn {
+      background: #2563eb;
+      border: none;
+      color: white;
+      font-weight: 600;
+      padding: 10px 22px;
+      border-radius: 30px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: 0.2s;
+      box-shadow: 0 4px 14px rgba(37, 99, 235, 0.3);
+    }
+
+    .export-btn:hover {
+      background: #1d4ed8;
+      transform: translateY(-1px);
+    }
+
+    /* main workspace */
+    .editor-workspace {
+      display: flex;
+      flex: 1;
+      overflow: hidden;
+      padding: 16px 20px;
+      gap: 16px;
+    }
+
+    /* left sidebar — AI tools */
+    .ai-panel {
+      width: 280px;
+      background: #131a22;
+      border-radius: 18px;
+      padding: 18px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      border: 1px solid #1f2a36;
+      overflow-y: auto;
+      flex-shrink: 0;
+    }
+
+    .panel-title {
+      font-size: 0.85rem;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: #7d8fa3;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 6px;
+      font-weight: 600;
+    }
+
+    .panel-title i {
+      color: #5f9ef0;
+    }
+
+    .ai-tool-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .ai-tool {
+      background: #1a232e;
+      border: 1px solid #2a3646;
+      border-radius: 14px;
+      padding: 14px 12px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .ai-tool:hover {
+      background: #212e3c;
+      border-color: #3b82f6;
+    }
+
+    .ai-tool .icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: #1f2f42;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #5f9ef0;
+      font-size: 1.2rem;
+    }
+
+    .ai-tool .info h4 {
+      font-size: 0.9rem;
+      font-weight: 600;
+      margin-bottom: 2px;
+    }
+
+    .ai-tool .info p {
+      font-size: 0.7rem;
+      color: #8b9eb2;
+    }
+
+    .pro-tag {
+      margin-left: auto;
+      background: #2e3d52;
+      color: #a5c1e0;
+      font-size: 0.6rem;
+      padding: 2px 8px;
+      border-radius: 20px;
+      font-weight: 600;
+    }
+
+    /* center — preview & timeline */
+    .center-area {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      min-width: 0;
+    }
+
+    .preview-container {
+      background: #0d1219;
+      border-radius: 20px;
+      border: 1px solid #1f2a36;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      min-height: 0;
+    }
+
+    .preview-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 18px;
+      background: #10171f;
+      border-bottom: 1px solid #1f2a36;
+    }
+
+    .preview-header span {
+      font-size: 0.8rem;
+      color: #8b9eb2;
+    }
+
+    .preview-header .timecode {
+      font-family: 'SF Mono', 'Fira Code', monospace;
+      background: #1a232e;
+      padding: 4px 12px;
+      border-radius: 20px;
+      font-size: 0.8rem;
+      color: #b0c8e0;
+    }
+
+    .video-canvas {
+      flex: 1;
+      background: #06090d;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      background-image: radial-gradient(circle at 30% 50%, #0f1a26 0%, #030609 90%);
+      min-height: 200px;
+    }
+
+    .video-placeholder {
+      text-align: center;
+      color: #3d4e62;
+    }
+
+    .video-placeholder i {
+      font-size: 4rem;
+      margin-bottom: 14px;
+      color: #2e4057;
+    }
+
+    .video-placeholder h3 {
+      font-weight: 500;
+      color: #6b7f94;
+      font-size: 1.2rem;
+    }
+
+    .video-placeholder p {
+      font-size: 0.8rem;
+      margin-top: 6px;
+      color: #42566b;
+    }
+
+    .fake-video-thumb {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: none;
+    }
+
+    /* timeline */
+    .timeline-area {
+      background: #131a22;
+      border-radius: 18px;
+      border: 1px solid #1f2a36;
+      padding: 14px 18px;
+      flex-shrink: 0;
+      height: 180px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .timeline-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .timeline-header h4 {
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      color: #7d8fa3;
+    }
+
+    .timeline-controls {
+      display: flex;
+      gap: 12px;
+      color: #8b9eb2;
+      font-size: 0.8rem;
+    }
+
+    .timeline-controls i {
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .timeline-controls i:hover {
+      color: white;
+    }
+
+    .timeline-track {
+      background: #0f161e;
+      border-radius: 10px;
+      height: 40px;
+      display: flex;
+      align-items: center;
+      padding: 0 8px;
+      gap: 6px;
+      overflow-x: auto;
+      border: 1px solid #1f2a36;
+      white-space: nowrap;
+    }
+
+    .clip {
+      height: 26px;
+      border-radius: 6px;
+      display: inline-flex;
+      align-items: center;
+      padding: 0 14px;
+      font-size: 0.7rem;
+      font-weight: 500;
+      color: white;
+      background: #1e3a5f;
+      border-left: 3px solid #3b82f6;
+      flex-shrink: 0;
+      gap: 6px;
+    }
+
+    .clip.ai-effect {
+      background: #2a1e4a;
+      border-left-color: #a78bfa;
+    }
+
+    .clip.audio {
+      background: #1e3a2f;
+      border-left-color: #22c55e;
+    }
+
+    .playhead {
+      width: 2px;
+      height: 34px;
+      background: #3b82f6;
+      position: relative;
+      margin: 0 2px;
+      box-shadow: 0 0 8px #3b82f6;
+    }
+
+    .playhead::before {
+      content: '';
+      position: absolute;
+      top: -5px;
+      left: -4px;
+      width: 10px;
+      height: 10px;
+      background: #3b82f6;
+      border-radius: 50%;
+      box-shadow: 0 0 10px #3b82f6;
+    }
+
+    /* right sidebar — properties / AI suggestion */
+    .inspector {
+      width: 260px;
+      background: #131a22;
+      border-radius: 18px;
+      border: 1px solid #1f2a36;
+      padding: 18px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      flex-shrink: 0;
+      overflow-y: auto;
+    }
+
+    .inspector-section h4 {
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      color: #7d8fa3;
+      letter-spacing: 0.8px;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .property-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 0;
+      font-size: 0.85rem;
+      border-bottom: 1px solid #1f2a36;
+    }
+
+    .property-row:last-child {
+      border-bottom: none;
+    }
+
+    .property-row span:first-child {
+      color: #9aaec4;
+    }
+
+    .property-row span:last-child {
+      color: #d4e2f2;
+      font-weight: 500;
+    }
+
+    .slider-row {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding: 10px 0;
+    }
+
+    .slider-row label {
+      font-size: 0.8rem;
+      color: #9aaec4;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      height: 4px;
+      background: #2a3646;
+      border-radius: 4px;
+      -webkit-appearance: none;
+      appearance: none;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 14px;
+      height: 14px;
+      background: #3b82f6;
+      border-radius: 50%;
+      cursor: pointer;
+      box-shadow: 0 0 10px #3b82f6;
+    }
+
+    .ai-suggestion {
+      background: linear-gradient(145deg, #1a2638, #121c28);
+      border-radius: 16px;
+      padding: 16px;
+      border: 1px solid #2a3f5a;
+      margin-top: 8px;
+    }
+
+    .ai-suggestion .header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: #9bb9e0;
+      margin-bottom: 8px;
+    }
+
+    .ai-suggestion p {
+      font-size: 0.75rem;
+      color: #8ca0b8;
+      line-height: 1.4;
+      margin-bottom: 12px;
+    }
+
+    .apply-suggestion {
+      background: #2563eb;
+      color: white;
+      border: none;
+      padding: 8px 14px;
+      border-radius: 30px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.2s;
+      width: 100%;
+    }
+
+    .apply-suggestion:hover {
+      background: #1d4ed8;
+    }
+
+    /* upload button inside center */
+    .upload-btn {
+      background: #1f2f42;
+      border: 1px dashed #3d566e;
+      color: #b0c8e0;
+      padding: 12px 24px;
+      border-radius: 40px;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: 0.2s;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    .upload-btn:hover {
+      background: #253b52;
+      border-color: #3b82f6;
+    }
+
+    /* scrollbar */
+    ::-webkit-scrollbar {
+      width: 5px;
+      height: 5px;
+    }
+
+    ::-webkit-scrollbar-track {
+      background: #10171f;
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: #2e4057;
+      border-radius: 10px;
+    }
+
+    /* responsive */
+    @media (max-width: 1100px) {
+      .ai-panel {
+        width: 240px;
+      }
+      .inspector {
+        width: 220px;
+      }
+    }
+
+    @media (max-width: 900px) {
+      .editor-workspace {
+        flex-wrap: wrap;
+      }
+      .inspector {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- HEADER -->
+  <header class="app-header">
+    <div class="logo">
+      <i class="fas fa-film"></i>
+      <span>SmartCut</span>
+      <span class="ai-badge">AI</span>
+    </div>
+    <div class="header-actions">
+      <button class="btn-icon" title="Undo"><i class="fas fa-undo-alt"></i></button>
+      <button class="btn-icon" title="Redo"><i class="fas fa-redo-alt"></i></button>
+      <button class="btn-icon" title="Settings"><i class="fas fa-cog"></i></button>
+      <button class="export-btn"><i class="fas fa-cloud-upload-alt"></i> Export</button>
+    </div>
+  </header>
+
+  <!-- MAIN WORKSPACE -->
+  <div class="editor-workspace">
+
+    <!-- LEFT: AI TOOLS -->
+    <aside class="ai-panel">
+      <div>
+        <div class="panel-title"><i class="fas fa-magic"></i> AI Tools</div>
+        <div class="ai-tool-grid">
+          <div class="ai-tool" onclick="alert('AI Auto-Cut activated: removing silences and bad takes.')">
+            <div class="icon"><i class="fas fa-cut"></i></div>
+            <div class="info">
+              <h4>Auto Cut</h4>
+              <p>Remove silences & bad takes</p>
+            </div>
+          </div>
+          <div class="ai-tool" onclick="alert('AI Color Grading will be applied to all clips.')">
+            <div class="icon"><i class="fas fa-palette"></i></div>
+            <div class="info">
+              <h4>Color Grade</h4>
+              <p>Cinematic LUTs + AI</p>
+            </div>
+          </div>
+          <div class="ai-tool" onclick="alert('AI Background Remover: subject isolated.')">
+            <div class="icon"><i class="fas fa-user-slash"></i></div>
+            <div class="info">
+              <h4>BG Remover</h4>
+              <p>No green screen needed</p>
+            </div>
+            <span class="pro-tag">PRO</span>
+          </div>
+          <div class="ai-tool" onclick="alert('AI Audio Enhancer: noise reduction + voice clarity.')">
+            <div class="icon"><i class="fas fa-microphone-alt"></i></div>
+            <div class="info">
+              <h4>Audio Enhance</h4>
+              <p>Studio-quality sound</p>
+            </div>
+          </div>
+          <div class="ai-tool" onclick="alert('AI Captions: generating subtitles...')">
+            <div class="icon"><i class="fas fa-closed-captioning"></i></div>
+            <div class="info">
+              <h4>Auto Captions</h4>
+              <p>Speech to text + style</p>
+            </div>
+          </div>
+          <div class="ai-tool" onclick="alert('AI Scene Detection: splitting clips by scene change.')">
+            <div class="icon"><i class="fas fa-film"></i></div>
+            <div class="info">
+              <h4>Scene Detect</h4>
+              <p>Smart clip splitting</p>
+            </div>
+            <span class="pro-tag">PRO</span>
+          </div>
+        </div>
+      </div>
+
+      <div style="margin-top:auto; padding-top: 12px; border-top: 1px solid #1f2a36;">
+        <div class="panel-title"><i class="fas fa-layer-group"></i> Quick Presets</div>
+        <div style="display: flex; gap: 6px; flex-wrap: wrap;">
+          <span style="background:#1f2f42; padding:6px 14px; border-radius:20px; font-size:0.7rem; color:#b0c8e0; cursor:pointer;">Vlog</span>
+          <span style="background:#1f2f42; padding:6px 14px; border-radius:20px; font-size:0.7rem; color:#b0c8e0; cursor:pointer;">Cinematic</span>
+          <span style="background:#1f2f42; padding:6px 14px; border-radius:20px; font-size:0.7rem; color:#b0c8e0; cursor:pointer;">TikTok</span>
+          <span style="background:#1f2f42; padding:6px 14px; border-radius:20px; font-size:0.7rem; color:#b0c8e0; cursor:pointer;">YouTube</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- CENTER: PREVIEW + TIMELINE -->
+    <div class="center-area">
+      <div class="preview-container">
+        <div class="preview-header">
+          <span><i class="fas fa-circle" style="color:#22c55e; font-size:0.6rem; margin-right:6px;"></i>Preview</span>
+          <span class="timecode">00:00:12:18</span>
+        </div>
+        <div class="video-canvas" id="videoCanvas">
+          <div class="video-placeholder">
+            <i class="fas fa-cloud-upload-alt"></i>
+            <h3>Drop your video here</h3>
+            <p>MP4, MOV, WebM · up to 4K</p>
+            <button class="upload-btn" onclick="simulateUpload()"><i class="fas fa-folder-open"></i> Choose file</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Timeline -->
+      <div class="timeline-area">
+        <div class="timeline-header">
+          <h4><i class="fas fa-timeline" style="margin-right:6px;"></i>Timeline</h4>
+          <div class="timeline-controls">
+            <i class="fas fa-step-backward" title="Previous frame"></i>
+            <i class="fas fa-play" title="Play"></i>
+            <i class="fas fa-step-forward" title="Next frame"></i>
+            <i class="fas fa-search-plus" title="Zoom in"></i>
+            <i class="fas fa-search-minus" title="Zoom out"></i>
+          </div>
+        </div>
+        <div class="timeline-track">
+          <div class="clip" style="width:100px;"><i class="fas fa-video" style="font-size:0.6rem;"></i> Scene 1</div>
+          <div class="clip ai-effect" style="width:80px;"><i class="fas fa-magic" style="font-size:0.6rem;"></i> AI Cut</div>
+          <div class="clip" style="width:140px;"><i class="fas fa-video" style="font-size:0.6rem;"></i> Scene 2</div>
+          <div class="clip audio" style="width:90px;"><i class="fas fa-music" style="font-size:0.6rem;"></i> Audio</div>
+          <div class="clip" style="width:120px;"><i class="fas fa-video" style="font-size:0.6rem;"></i> Scene 3</div>
+          <div class="playhead"></div>
+          <div class="clip ai-effect" style="width:60px;"><i class="fas fa-magic" style="font-size:0.6rem;"></i> FX</div>
+          <div class="clip" style="width:80px;"><i class="fas fa-video" style="font-size:0.6rem;"></i> Outro</div>
+        </div>
+        <div style="display: flex; justify-content: space-between; font-size:0.65rem; color:#5f748b; padding: 0 4px;">
+          <span>00:00</span><span>00:10</span><span>00:20</span><span>00:30</span><span>00:40</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- RIGHT: INSPECTOR / AI SUGGESTIONS -->
+    <aside class="inspector">
+      <div class="inspector-section">
+        <h4><i class="fas fa-sliders-h"></i> Properties</h4>
+        <div class="property-row">
+          <span>Resolution</span>
+          <span>3840 × 2160</span>
+        </div>
+        <div class="property-row">
+          <span>Frame rate</span>
+          <span>29.97 fps</span>
+        </div>
+        <div class="property-row">
+          <span>Format</span>
+          <span>H.264</span>
+        </div>
+      </div>
+
+      <div class="inspector-section">
+        <h4><i class="fas fa-adjust"></i> Adjust</h4>
+        <div class="slider-row">
+          <label>Exposure <span>0.0</span></label>
+          <input type="range" min="-100" max="100" value="0" />
+        </div>
+        <div class="slider-row">
+          <label>Contrast <span>0</span></label>
+          <input type="range" min="-100" max="100" value="0" />
+        </div>
+        <div class="slider-row">
+          <label>Saturation <span>0</span></label>
+          <input type="range" min="-100" max="100" value="0" />
+        </div>
+      </div>
+
+      <!-- AI suggestion card -->
+      <div class="ai-suggestion">
+        <div class="header"><i class="fas fa-robot" style="color:#a78bfa;"></i> AI Suggestion</div>
+        <p>Detected 3 scenes with low audio. Enhance voice clarity and apply auto-captions?</p>
+        <button class="apply-suggestion" onclick="applyAI()">Apply AI Fix</button>
+      </div>
+
+      <div style="font-size:0.7rem; color:#5f748b; text-align:center; margin-top:8px;">
+        <i class="fas fa-shield-alt"></i> Local processing · No upload
+      </div>
+    </aside>
+  </div>
+
+  <script>
+    // Simple interaction simulation for AI video editor
+    function simulateUpload() {
+      const canvas = document.getElementById('videoCanvas');
+      canvas.innerHTML = `
+        <div style="width:100%; height:100%; display:flex; align-items:center; justify-content:center; flex-direction:column; background: #0a111a;">
+          <div style="background:#131f2e; border-radius:24px; padding:30px 40px; text-align:center; border:1px solid #2a405a;">
+            <i class="fas fa-check-circle" style="font-size:3rem; color:#22c55e; margin-bottom:12px;"></i>
+            <h3 style="font-weight:500; color:#c0d4e8;">sample_video.mp4</h3>
+            <p style="font-size:0.8rem; color:#6b8aa8; margin-top:6px;">4K · 00:42 · Ready to edit with AI</p>
+            <div style="margin-top:18px; display:flex; gap:12px; justify-content:center;">
+              <span style="background:#1e3a5f; padding:6px 16px; border-radius:30px; font-size:0.75rem; color:#9bb9e0;"><i class="fas fa-play"></i> Preview</span>
+              <span style="background:#1e3a5f; padding:6px 16px; border-radius:30px; font-size:0.75rem; color:#9bb9e0;"><i class="fas fa-scissors"></i> Trim</span>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function applyAI() {
+      alert('✨ AI Fix applied: Audio enhanced, captions generated, and color balanced.');
+    }
+
+    // Minor: make AI tools clickable (already inline alerts)
+    // Hover effects are handled via CSS
+  </script>
+</body>
+</html>
